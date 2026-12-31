@@ -1,9 +1,9 @@
 update_q_formula <- function(formula, data, V_res) {
   tt <- terms(formula, data = data)
-  if (length(attr(tt, "term.labels")) == 0) {
+  if (length(get_rhs_labels(tt)) == 0) {
     formula <- V_res ~ 1
   } else {
-    formula <- reformulate(attr(tt, "term.labels"), response = "V_res")
+    formula <- reformulate(get_rhs_labels(tt), response = "V_res")
   }
   return(formula)
 }

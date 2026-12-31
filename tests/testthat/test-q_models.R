@@ -232,3 +232,17 @@ test_that("q_glm handles missing covariates", {
     NA
   )
 })
+
+test_that("q_glm uses offsets in the formula", {
+  set.seed(1)
+  n <- 500
+  AH <- data.table(A = as.character(rbinom(n, 1, 0.5)), x = rnorm(n), z = rnorm(n))
+  V_res <- AH$x + (AH$A == "1") + 3 * AH$z + rnorm(n)
+  new_AH <- AH[1:10]
+  new_AH$z <- new_AH$z + 1
+
+  fit <- q_glm(~ A + x + offset(3 * z))(AH = AH, V_res = V_res)
+  ref <- glm(V_res ~ A + x + offset(3 * z), data = AH)
+  expect_equal(coef(fit$model), coef(ref))
+  expect_equal(predict(fit, new_AH), predict(ref, newdata = new_AH))
+})

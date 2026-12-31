@@ -456,3 +456,32 @@ test_that("g_glmnet handles missing covariates", {
   )
 
 })
+
+test_that("g_glm uses offsets in the formula", {
+  set.seed(1)
+  n <- 500
+  d <- data.table(z = rnorm(n), x = rnorm(n))
+  d[, a := rbinom(n, 1, plogis(x + 1.5 * z))]
+  d[, y := x + a + 3 * z + rnorm(n)]
+  pd <- policy_data(d, action = "a", covariates = c("x", "z"), utility = "y")
+
+  g_fit <- function(formula) {
+    g_functions <- fit_g_functions(pd, g_models = g_glm(formula))
+    predict(g_functions, new_policy_data = pd)$g_1
+  }
+
+  ref <- glm(a ~ x + offset(1.5 * z), data = d, family = binomial())
+  expect_equal(g_fit(~ x + offset(1.5 * z)), unname(fitted(ref)))
+
+  # offset only, and more than one offset
+  ref <- glm(a ~ offset(1.5 * z), data = d, family = binomial())
+  expect_equal(g_fit(~ offset(1.5 * z)), unname(fitted(ref)))
+  ref <- glm(a ~ offset(x) + offset(1.5 * z), data = d, family = binomial())
+  expect_equal(g_fit(~ offset(x) + offset(1.5 * z)), unname(fitted(ref)))
+
+  # variables in an offset must be part of the history
+  expect_error(
+    g_fit(~ x + offset(w)),
+    "variable 'w' is not found in data when calling 'g_glm'"
+  )
+})
