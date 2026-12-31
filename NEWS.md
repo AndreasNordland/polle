@@ -1,3 +1,7 @@
+# polle 1.6.8
+    - bug fix: `g_glm()` and `q_glm()` now use `offset()` terms in the formula.
+        They were silently dropped.
+
 # polle 1.6.7
     - `q_sl()` and `g_sl()` are reinstated, with `SuperLearner (>=2.0-42)`
     in `Suggests` rather than `Depends`.

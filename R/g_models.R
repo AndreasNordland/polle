@@ -1,7 +1,19 @@
+# right-hand side of a terms object as a character vector, including offsets
+# (which are not part of the "term.labels" attribute).
+get_rhs_labels <- function(tt) {
+  offsets <- as.list(attr(tt, "variables"))[-1][attr(tt, "offset")]
+  offsets <- vapply(
+    offsets,
+    function(x) paste(deparse(x, width.cutoff = 500L), collapse = " "),
+    character(1)
+  )
+  return(c(attr(tt, "term.labels"), offsets))
+}
+
 check_formula <- function(formula, data, call = "") {
   tt <- terms(formula, data = data)
-  if (length(attr(tt, "term.labels")) > 0) {
-    formula <- reformulate(attr(tt, "term.labels"), response = NULL)
+  if (length(get_rhs_labels(tt)) > 0) {
+    formula <- reformulate(get_rhs_labels(tt), response = NULL)
     tt <- terms(formula, data = data)
     all_vars <- all.vars(tt)
     data_names <- colnames(data)
@@ -54,10 +66,10 @@ update_g_formula <- function(formula, A, H) {
   AA_ <- as.numeric(AA_)
   tt <- terms(formula, data = H)
 
-  if (length(attr(tt, "term.labels")) == 0)
+  if (length(get_rhs_labels(tt)) == 0)
     formula <- AA_ ~ 1
   else
-    formula <- reformulate(attr(tt, "term.labels"), response = "AA_")
+    formula <- reformulate(get_rhs_labels(tt), response = "AA_")
 
   if ("AA_" %in% colnames(H)) {
     stop("Variable name 'AA_' is not allowed in the history H. ",
